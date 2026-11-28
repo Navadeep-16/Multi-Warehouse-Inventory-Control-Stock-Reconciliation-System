@@ -1,0 +1,54 @@
+{
+  "info": {
+    "name": "4. Order Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gatewayUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Place Order (Saga Pattern)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": 1001,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"warehouseId\": 1,\n      \"quantity\": 2\n    }\n  ]\n}"
+        },
+        "url": { "raw": "{{gatewayUrl}}/api/orders", "host": ["{{gatewayUrl}}"], "path": ["api", "orders"] }
+      }
+    },
+    {
+      "name": "Get All Orders",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "method": "GET",
+        "url": { "raw": "{{gatewayUrl}}/api/orders", "host": ["{{gatewayUrl}}"], "path": ["api", "orders"] }
+      }
+    },
+    {
+      "name": "Get Orders by Customer ID",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/orders?customerId=1001",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "orders"],
+          "query": [{ "key": "customerId", "value": "1001" }]
+        }
+      }
+    },
+    {
+      "name": "Get Order by ID",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "method": "GET",
+        "url": { "raw": "{{gatewayUrl}}/api/orders/1", "host": ["{{gatewayUrl}}"], "path": ["api", "orders", "1"] }
+      }
+    }
+  ]
+}

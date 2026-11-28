@@ -1,0 +1,661 @@
+{
+  "info": {
+    "_postman_id": "omnistock-nexora-retail-api-collection",
+    "name": "OmniStock - Nexora Retail API Collection",
+    "description": "Complete collection of all Postman operations for the OmniStock / Nexora Retail multi-warehouse microservices platform.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "inventoryDirectUrl",
+      "value": "http://localhost:8083",
+      "type": "string"
+    },
+    {
+      "key": "eurekaUrl",
+      "value": "http://localhost:8761",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication Service",
+      "item": [
+        {
+          "name": "Register User (Manager)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"manager_user\",\n  \"password\": \"manager123\",\n  \"role\": \"MANAGER\"\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/register",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Register a new user account with role MANAGER (can also be STAFF or ADMIN)."
+          },
+          "response": []
+        },
+        {
+          "name": "Register User (Staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"staff_user\",\n  \"password\": \"staff123\",\n  \"role\": \"STAFF\"\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/register",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Register a staff user with read-only/standard operational permissions."
+          },
+          "response": []
+        },
+        {
+          "name": "Login (Auto-stores Bearer Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var response = pm.response.json();",
+                  "if (response.token) {",
+                  "    pm.collectionVariables.set('token', response.token);",
+                  "    console.log('JWT Token successfully stored to {{token}}');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"manager_user\",\n  \"password\": \"manager123\"\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/auth/login",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Logs in and generates an RS256 signed JWT. The Postman test script automatically stores the token into the {{token}} variable."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Product Service",
+      "item": [
+        {
+          "name": "Get All Active Products",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/products",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "products"]
+            },
+            "description": "Fetches all active products in the catalog."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/products/1",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "products", "1"]
+            },
+            "description": "Retrieves details of a specific product by its ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Product (Requires MANAGER)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"PROD-101\",\n  \"name\": \"Smart Watch Series 7\",\n  \"description\": \"Water-resistant fitness tracker with heart rate monitor\",\n  \"category\": \"Electronics\",\n  \"unitPrice\": 149.99\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/products",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "products"]
+            },
+            "description": "Adds a new product to the catalog. Requires ROLE_MANAGER."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product (Requires MANAGER)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"PROD-101\",\n  \"name\": \"Smart Watch Series 7 Pro\",\n  \"description\": \"Upgraded water-resistant fitness tracker with OLED display\",\n  \"category\": \"Electronics\",\n  \"unitPrice\": 179.99\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/products/1",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "products", "1"]
+            },
+            "description": "Updates details of an existing product. Requires ROLE_MANAGER."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product (Soft-Delete, Requires MANAGER)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/products/1",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "products", "1"]
+            },
+            "description": "Marks product as inactive (soft delete). Requires ROLE_MANAGER."
+          },
+          "response": []
+        },
+        {
+          "name": "Validate Product (Internal/Feign Endpoint)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/products/1/validate",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "products", "1", "validate"]
+            },
+            "description": "Returns product if it exists and is active. Used internally by Inventory and Order services via Feign."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Inventory & Warehouse Service",
+      "item": [
+        {
+          "name": "Get Stock by Product ID across Warehouses",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/inventory/1",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "inventory", "1"]
+            },
+            "description": "Finds stock records across all warehouses for product ID 1."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Warehouse Stock by Warehouse ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/inventory/warehouse/1",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "inventory", "warehouse", "1"]
+            },
+            "description": "Retrieves all stock items stored in warehouse ID 1."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Low Stock Items",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/inventory/low-stock",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "inventory", "low-stock"]
+            },
+            "description": "Returns items where quantityAvailable <= reorderThreshold."
+          },
+          "response": []
+        },
+        {
+          "name": "Replenish Stock (Requires MANAGER)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"warehouseId\": 1,\n  \"quantity\": 100\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/inventory/replenish",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "inventory", "replenish"]
+            },
+            "description": "Increases stock for a product in a warehouse. Checks Product Service validity first. Requires ROLE_MANAGER."
+          },
+          "response": []
+        },
+        {
+          "name": "Reserve Stock (Decrement Stock)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"warehouseId\": 1,\n  \"quantity\": 2\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/inventory/reserve",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "inventory", "reserve"]
+            },
+            "description": "Reserves stock. Fails if available quantity < requested quantity."
+          },
+          "response": []
+        },
+        {
+          "name": "Release Stock (Compensating Transaction)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"warehouseId\": 1,\n  \"quantity\": 2\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/inventory/release",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "inventory", "release"]
+            },
+            "description": "Compensating Saga step: restores reserved inventory back into available stock."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Warehouses (Direct to Inventory Service :8083)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{inventoryDirectUrl}}/api/warehouses",
+              "host": ["{{inventoryDirectUrl}}"],
+              "path": ["api", "warehouses"]
+            },
+            "description": "Direct call to inventory-service (port 8083) to fetch all warehouses."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Warehouse (Direct to Inventory Service :8083)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"WH-BLR-01\",\n  \"name\": \"Bangalore Central Hub\",\n  \"location\": \"Electronic City, Bangalore\",\n  \"managerName\": \"Arun Sharma\",\n  \"totalCapacityUnits\": 10000,\n  \"currentUtilizationUnits\": 1200,\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{inventoryDirectUrl}}/api/warehouses",
+              "host": ["{{inventoryDirectUrl}}"],
+              "path": ["api", "warehouses"]
+            },
+            "description": "Direct call to inventory-service (port 8083) to register a new physical warehouse."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Order Service",
+      "item": [
+        {
+          "name": "Place Order (Saga Orchestration)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1001,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"warehouseId\": 1,\n      \"quantity\": 2\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "orders"]
+            },
+            "description": "Places an order and executes the Saga workflow. Automatically invokes Inventory Service to decrement stock; rolls back and compensates if any item is out of stock."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Orders",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "orders"]
+            },
+            "description": "Returns list of all placed orders."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Orders by Customer ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders?customerId=1001",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "orders"],
+              "query": [
+                {
+                  "key": "customerId",
+                  "value": "1001"
+                }
+              ]
+            },
+            "description": "Filters orders belonging to a specific customer."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gatewayUrl}}/api/orders/1",
+              "host": ["{{gatewayUrl}}"],
+              "path": ["api", "orders", "1"]
+            },
+            "description": "Retrieves order status and line items for a specific order ID."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Eureka Service Registry",
+      "item": [
+        {
+          "name": "Get Registered Microservices",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{eurekaUrl}}/eureka/apps",
+              "host": ["{{eurekaUrl}}"],
+              "path": ["eureka", "apps"]
+            },
+            "description": "Queries Netflix Eureka service discovery registry for active microservices."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -6,6 +6,9 @@ if (-not $env:SPRING_DATASOURCE_PASSWORD) {
     Write-Host "Tip: Set `$env:SPRING_DATASOURCE_PASSWORD before running if using remote DB." -ForegroundColor Yellow
 }
 
+# Prevent a global SERVER_PORT env var from forcing all microservices onto the same port
+Remove-Item Env:SERVER_PORT -ErrorAction SilentlyContinue
+
 if (-not $skipBuild) {
     Write-Host "Building project..." -ForegroundColor Cyan
     $mvnCmd = "mvn"
@@ -24,7 +27,7 @@ Start-Process -NoNewWindow -FilePath "java" -ArgumentList "-jar discovery-servic
 Start-Sleep -Seconds 10
 
 Write-Host "Starting API Gateway..." -ForegroundColor Cyan
-Start-Process -NoNewWindow -FilePath "java" -ArgumentList "-jar api-gateway/target/api-gateway-1.0.0-SNAPSHOT.jar"
+Start-Process -NoNewWindow -FilePath "java" -ArgumentList "-jar api-gateway/target/api-gateway-1.0.0-SNAPSHOT.jar --server.port=8080"
 
 Write-Host "Starting Auth Service..." -ForegroundColor Cyan
 Start-Process -NoNewWindow -FilePath "java" -ArgumentList "-jar auth-service/target/auth-service-1.0.0-SNAPSHOT.jar"
