@@ -1,0 +1,97 @@
+{
+  "info": {
+    "name": "3. Inventory & Warehouse Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gatewayUrl", "value": "http://localhost:8080" },
+    { "key": "inventoryDirectUrl", "value": "http://localhost:8083" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Get Stock by Product ID",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "method": "GET",
+        "url": { "raw": "{{gatewayUrl}}/api/inventory/1", "host": ["{{gatewayUrl}}"], "path": ["api", "inventory", "1"] }
+      }
+    },
+    {
+      "name": "Get Warehouse Stock",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "method": "GET",
+        "url": { "raw": "{{gatewayUrl}}/api/inventory/warehouse/1", "host": ["{{gatewayUrl}}"], "path": ["api", "inventory", "warehouse", "1"] }
+      }
+    },
+    {
+      "name": "Get Low Stock Items",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "method": "GET",
+        "url": { "raw": "{{gatewayUrl}}/api/inventory/low-stock", "host": ["{{gatewayUrl}}"], "path": ["api", "inventory", "low-stock"] }
+      }
+    },
+    {
+      "name": "Replenish Stock (Manager Only)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"warehouseId\": 1,\n  \"quantity\": 100\n}"
+        },
+        "url": { "raw": "{{gatewayUrl}}/api/inventory/replenish", "host": ["{{gatewayUrl}}"], "path": ["api", "inventory", "replenish"] }
+      }
+    },
+    {
+      "name": "Reserve Stock",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"warehouseId\": 1,\n  \"quantity\": 2\n}"
+        },
+        "url": { "raw": "{{gatewayUrl}}/api/inventory/reserve", "host": ["{{gatewayUrl}}"], "path": ["api", "inventory", "reserve"] }
+      }
+    },
+    {
+      "name": "Release Stock",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"warehouseId\": 1,\n  \"quantity\": 2\n}"
+        },
+        "url": { "raw": "{{gatewayUrl}}/api/inventory/release", "host": ["{{gatewayUrl}}"], "path": ["api", "inventory", "release"] }
+      }
+    },
+    {
+      "name": "Get All Warehouses",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "method": "GET",
+        "url": { "raw": "{{inventoryDirectUrl}}/api/warehouses", "host": ["{{inventoryDirectUrl}}"], "path": ["api", "warehouses"] }
+      }
+    },
+    {
+      "name": "Create Warehouse",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"WH-BLR-01\",\n  \"name\": \"Bangalore Central Hub\",\n  \"location\": \"Electronic City, Bangalore\",\n  \"managerName\": \"Arun Sharma\",\n  \"totalCapacityUnits\": 10000,\n  \"currentUtilizationUnits\": 1200,\n  \"active\": true\n}"
+        },
+        "url": { "raw": "{{inventoryDirectUrl}}/api/warehouses", "host": ["{{inventoryDirectUrl}}"], "path": ["api", "warehouses"] }
+      }
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "info": {
+    "name": "1. Auth Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gatewayUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Register User (Manager)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"manager_user\",\n  \"password\": \"manager123\",\n  \"role\": \"MANAGER\"\n}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/auth/register",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "auth", "register"]
+        }
+      }
+    },
+    {
+      "name": "Register User (Staff)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"staff_user\",\n  \"password\": \"staff123\",\n  \"role\": \"STAFF\"\n}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/auth/register",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "auth", "register"]
+        }
+      }
+    },
+    {
+      "name": "Login (Auto-stores Bearer Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var res = pm.response.json();",
+              "if (res.token) {",
+              "    pm.collectionVariables.set('token', res.token);",
+              "    pm.environment.set('token', res.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"manager_user\",\n  \"password\": \"manager123\"\n}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/auth/login",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "auth", "login"]
+        }
+      }
+    }
+  ]
+}

@@ -40,3 +40,4 @@ Desktop.ini
 # Local runtime data & logs
 data/
 logs/
+/.metadata/
