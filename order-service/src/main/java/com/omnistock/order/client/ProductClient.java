@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.Map;
 
-@FeignClient(name = "product-service")
+@FeignClient(name = "product-service", url = "${PRODUCT_SERVICE_URL:}")
 public interface ProductClient {
     @GetMapping("/api/products/{id}/validate")
     Map<String, Object> validateProduct(@PathVariable("id") Long id);

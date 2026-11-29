@@ -1,0 +1,149 @@
+services:
+  - type: web
+    name: omnistock-discovery-service
+    runtime: docker
+    dockerfilePath: ./discovery-service/Dockerfile
+    dockerContext: .
+    plan: free
+    envVars:
+      - key: JAVA_OPTS
+        value: "-Xms128m -Xmx320m"
+      - key: EUREKA_INSTANCE_HOSTNAME
+        fromService:
+          type: web
+          name: omnistock-discovery-service
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+        fromService:
+          type: web
+          name: omnistock-discovery-service
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: omnistock-auth-service
+    runtime: docker
+    dockerfilePath: ./auth-service/Dockerfile
+    dockerContext: .
+    plan: free
+    envVars:
+      - key: JAVA_OPTS
+        value: "-Xms128m -Xmx320m"
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://pg-df965df-artgalley.h.aivencloud.com:28387/defaultdb?sslmode=require
+      - key: SPRING_DATASOURCE_USERNAME
+        value: avnadmin
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: EUREKA_CLIENT_REGISTER_WITH_EUREKA
+        value: "false"
+      - key: EUREKA_CLIENT_FETCH_REGISTRY
+        value: "false"
+
+  - type: web
+    name: omnistock-product-service
+    runtime: docker
+    dockerfilePath: ./product-service/Dockerfile
+    dockerContext: .
+    plan: free
+    envVars:
+      - key: JAVA_OPTS
+        value: "-Xms128m -Xmx320m"
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://pg-df965df-artgalley.h.aivencloud.com:28387/defaultdb?sslmode=require
+      - key: SPRING_DATASOURCE_USERNAME
+        value: avnadmin
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: EUREKA_CLIENT_REGISTER_WITH_EUREKA
+        value: "false"
+      - key: EUREKA_CLIENT_FETCH_REGISTRY
+        value: "false"
+
+  - type: web
+    name: omnistock-inventory-service
+    runtime: docker
+    dockerfilePath: ./inventory-service/Dockerfile
+    dockerContext: .
+    plan: free
+    envVars:
+      - key: JAVA_OPTS
+        value: "-Xms128m -Xmx320m"
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://pg-df965df-artgalley.h.aivencloud.com:28387/defaultdb?sslmode=require
+      - key: SPRING_DATASOURCE_USERNAME
+        value: avnadmin
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: PRODUCT_SERVICE_URL
+        fromService:
+          type: web
+          name: omnistock-product-service
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: EUREKA_CLIENT_REGISTER_WITH_EUREKA
+        value: "false"
+      - key: EUREKA_CLIENT_FETCH_REGISTRY
+        value: "false"
+
+  - type: web
+    name: omnistock-order-service
+    runtime: docker
+    dockerfilePath: ./order-service/Dockerfile
+    dockerContext: .
+    plan: free
+    envVars:
+      - key: JAVA_OPTS
+        value: "-Xms128m -Xmx320m"
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://pg-df965df-artgalley.h.aivencloud.com:28387/defaultdb?sslmode=require
+      - key: SPRING_DATASOURCE_USERNAME
+        value: avnadmin
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: PRODUCT_SERVICE_URL
+        fromService:
+          type: web
+          name: omnistock-product-service
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: INVENTORY_SERVICE_URL
+        fromService:
+          type: web
+          name: omnistock-inventory-service
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: EUREKA_CLIENT_REGISTER_WITH_EUREKA
+        value: "false"
+      - key: EUREKA_CLIENT_FETCH_REGISTRY
+        value: "false"
+
+  - type: web
+    name: omnistock-api-gateway
+    runtime: docker
+    dockerfilePath: ./api-gateway/Dockerfile
+    dockerContext: .
+    plan: free
+    envVars:
+      - key: JAVA_OPTS
+        value: "-Xms128m -Xmx320m"
+      - key: AUTH_SERVICE_URI
+        fromService:
+          type: web
+          name: omnistock-auth-service
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: PRODUCT_SERVICE_URI
+        fromService:
+          type: web
+          name: omnistock-product-service
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: INVENTORY_SERVICE_URI
+        fromService:
+          type: web
+          name: omnistock-inventory-service
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: ORDER_SERVICE_URI
+        fromService:
+          type: web
+          name: omnistock-order-service
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: EUREKA_CLIENT_REGISTER_WITH_EUREKA
+        value: "false"
+      - key: EUREKA_CLIENT_FETCH_REGISTRY
+        value: "false"

@@ -41,3 +41,10 @@ Desktop.ini
 data/
 logs/
 /.metadata/
+
+# Terraform state & secrets
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+.terraform.lock.hcl

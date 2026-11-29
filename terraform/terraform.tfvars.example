@@ -1,0 +1,10 @@
+# Copy this file to terraform.tfvars and fill in your credentials (never commit terraform.tfvars!)
+
+render_api_key    = "rnd_xxxxxxxxxxxxxxxxxxxx"
+render_owner_id   = "usr-xxxxxxxxxxxxxxxxxxxx"
+vercel_api_token  = "xxxxxxxxxxxxxxxxxxxxxxxx"
+aiven_db_password = "your_aiven_postgres_password"
+
+# Optional overrides:
+# render_plan   = "free"
+# render_region = "oregon"

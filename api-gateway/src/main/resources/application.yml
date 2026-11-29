@@ -1,5 +1,5 @@
 server:
-  port: ${SERVER_PORT:8085}
+  port: ${PORT:${SERVER_PORT:8080}}
 
 spring:
   application:
@@ -14,19 +14,19 @@ spring:
             allowedHeaders: "*"
       routes:
         - id: auth-service
-          uri: lb://auth-service
+          uri: ${AUTH_SERVICE_URI:lb://auth-service}
           predicates:
             - Path=/api/auth/**
         - id: product-service
-          uri: lb://product-service
+          uri: ${PRODUCT_SERVICE_URI:lb://product-service}
           predicates:
             - Path=/api/products/**
         - id: inventory-service
-          uri: lb://inventory-service
+          uri: ${INVENTORY_SERVICE_URI:lb://inventory-service}
           predicates:
-            - Path=/api/inventory/**
+            - Path=/api/inventory/**,/api/warehouses/**
         - id: order-service
-          uri: lb://order-service
+          uri: ${ORDER_SERVICE_URI:lb://order-service}
           predicates:
             - Path=/api/orders/**
 
